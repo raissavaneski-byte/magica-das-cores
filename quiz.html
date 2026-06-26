@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - A Magia das Cores</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="quiz-container">
+        <h1>🌈 Quiz Arco-Íris</h1>
+        
+        <div id="start-screen">
+            <input type="text" id="user-name" placeholder="Digite seu nome" required>
+            <button onclick="startQuiz()" class="cta-button">Começar Quiz</button>
+        </div>
+
+        <div id="quiz-screen" class="hidden">
+            <div id="question-container">
+                <h2 id="question-text"></h2>
+                <div id="options"></div>
+            </div>
+            <button onclick="nextQuestion()" id="next-btn" class="hidden">Próxima</button>
+        </div>
+
+        <div id="result-screen" class="hidden">
+            <h2 id="result-title"></h2>
+            <p id="score-text"></p>
+            <button onclick="restartQuiz()" class="cta-button">Tentar Novamente</button>
+            <a href="index.html" class="cta-button">Voltar ao Início</a>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "O que causa a separação das cores no arco-íris?",
+                options: ["Refração da luz", "Reflexão total", "Absorção", "Difração"],
+                answer: 0
+            },
+            {
+                q: "Quantas cores principais tem o arco-íris?",
+                options: ["5", "6", "7", "8"],
+                answer: 2
+            },
+            {
+                q: "Qual cor aparece no topo do arco-íris primário?",
+                options: ["Azul", "Vermelho", "Verde", "Amarelo"],
+                answer: 1
+            },
+            {
+                q: "O que é necessário para formar um arco-íris?",
+                options: ["Chuva e sol", "Neve", "Ventania", "Neblina"],
+                answer: 0
+            },
+            {
+                q: "O arco-íris duplo tem as cores invertidas. Por quê?",
+                options: ["Reflexão dupla", "Mais gotas", "Luz mais forte", "Ângulo diferente"],
+                answer: 0
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let userName = "";
+
+        function startQuiz() {
+            userName = document.getElementById('user-name').value.trim();
+            if (!userName) {
+                alert("Por favor, digite seu nome!");
+                return;
+            }
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('question-text').textContent = q.q;
+            
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.textContent = option;
+                btn.className = 'option-btn';
+                btn.onclick = () => selectAnswer(index);
+                optionsDiv.appendChild(btn);
+            });
+            
+            document.getElementById('next-btn').classList.add('hidden');
+        }
+
+        function selectAnswer(selectedIndex) {
+            const correct = questions[currentQuestion].answer;
+            const buttons = document.querySelectorAll('.option-btn');
+            
+            buttons.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === correct) btn.style.background = '#4ade80';
+                if (i === selectedIndex && i !== correct) btn.style.background = '#f87171';
+            });
+
+            if (selectedIndex === correct) score++;
+
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            const resultScreen = document.getElementById('result-screen');
+            resultScreen.classList.remove('hidden');
+            
+            document.getElementById('result-title').textContent = `Parabéns, ${userName}!`;
+            document.getElementById('score-text').innerHTML = `Você acertou <strong>${score}/${questions.length}</strong> perguntas!`;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+            document.getElementById('user-name').value = userName;
+        }
+
+        // Add this to styles.css later
+        // .quiz-container { max-width: 700px; margin: 50px auto; padding: 2rem; text-align: center; }
+        // .option-btn { display: block; width: 100%; margin: 10px 0; padding: 1rem; border: none; border-radius: 15px; background: #e0f2fe; font-size: 1.1rem; cursor: pointer; }
+    </script>
+</body>
+</html>
